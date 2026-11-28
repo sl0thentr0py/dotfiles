@@ -76,3 +76,8 @@ esac
 . "$HOME/.local/share/../bin/env"
 
 eval "$(mise activate bash)"
+
+source /home/neel/.config/box/shell.bash
+
+# Pi
+export PATH="/home/neel/.pi/agent/bin:$PATH"
