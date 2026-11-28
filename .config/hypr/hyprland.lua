@@ -291,6 +291,36 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
 
+local mainMonitor = "DP-1"
+local gameMonitor = "HDMI-A-1"
+
+for i = 1, 9 do
+    hl.workspace_rule({ workspace = tostring(i), monitor = mainMonitor, default = i == 1 })
+end
+hl.workspace_rule({ workspace = "10", monitor = gameMonitor, default = true })
+
+local function arrangeWorkspaces()
+    local connected = {}
+    for _, monitor in ipairs(hl.get_monitors()) do
+        connected[monitor.name] = true
+    end
+
+    local gameTarget = connected[gameMonitor] and gameMonitor or mainMonitor
+    for i = 1, 10 do
+        local workspace = tostring(i)
+        if hl.get_workspace(workspace) then
+            hl.dispatch(hl.dsp.workspace.move({
+                workspace = workspace,
+                monitor = i == 10 and gameTarget or mainMonitor,
+            }))
+        end
+    end
+end
+
+hl.on("hyprland.start", arrangeWorkspaces)
+hl.on("config.reloaded", arrangeWorkspaces)
+hl.on("monitor.layout_changed", arrangeWorkspaces)
+
 -- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/ for more
 -- See https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/ for workspace rules
 
